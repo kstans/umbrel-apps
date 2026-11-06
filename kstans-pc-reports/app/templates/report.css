@@ -100,3 +100,6 @@ body.live .tabs { display: flex; }
 #notes { display: block; width: 100%; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
   background: var(--bg); color: var(--ink); font: inherit; resize: vertical; }
 @media print { .tabs, #t-history, #t-notes { display: none; } #t-report { display: block !important; } }
+/* PDF from the PC page: no software or services lists, Needs a look at the bottom (Keith, 2026-11-06). */
+.print-only { display: none; }
+@media print { .screen-only { display: none !important; } .print-only { display: block; } }

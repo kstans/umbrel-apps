@@ -2,8 +2,9 @@
 // (print.html), so a PDF shows exactly what the PC page shows. Served at /report.js.
 //
 // pcReport(d, { title, back, id, acks, print }) returns { html, software } where software is the
-// sorted list the PC page's filter box draws from. With print: true there are no buttons, links or
-// filter box, the whole software list is in the HTML and the services list is open.
+// sorted list the PC page's filter box draws from. With print: true there are no buttons or links,
+// no software or services lists, and Needs a look comes last. A PDF saved from the PC page itself
+// matches it through the screen-only / print-only classes in report.css.
 (function () {
 const esc = v => v == null ? '' : String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const list = v => (Array.isArray(v) ? v : [v]).filter(x => x != null && x !== '');
@@ -76,6 +77,12 @@ function pcReport(d, { title: TITLE = '', back: BACK = '', id: MID = '', acks: A
   const active = flags.filter(f => !ACKS[f[3]]), okd = flags.filter(f => ACKS[f[3]]);
   if (!active.length) active.push(['ok', okd.length ? 'Nothing else needs attention' : 'Nothing needs attention', 'Updates, disk, memory and antivirus all look fine.', '']);
   const btn = !print;   // buttons and links only on the live page
+  // Needs a look: at the top of the PC page, at the bottom of a PDF (Keith, 2026-11-06). The live page
+  // draws both and report.css shows one or the other; the print page draws only the bottom one.
+  const needs = (buttons, cls) => `<section${cls ? ` class="${cls}"` : ''}><h2>Needs a look</h2><ul class="flags">${active.map(([c, t, x, k]) =>
+  `<li class="${c}"><b>${t}</b>${x}${buttons && k ? `<button class="rs ack" type="button" data-key="${esc(k)}" data-ok="1">Mark OK</button>` : ''}</li>`).join('')}</ul>
+${okd.length ? `<h3 class="okh">Marked OK (${okd.length})</h3><ul class="flags okd">${okd.map(([c, t, x, k]) =>
+  `<li><b>${t}</b><span class="small">Marked OK ${esc((ACKS[k].at || '').slice(0, 10))}. ${x}</span>${buttons ? `<button class="rs ack" type="button" data-key="${esc(k)}" data-ok="0">Undo</button>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
 
   const diskCards = disks.map(k => { const used = 100 - k.FreePercent; return `
     <div class="card"><div class="k">Disk ${esc(k.Drive)} ${esc(k.Label || '')}</div>
@@ -108,10 +115,7 @@ ${btn ? '<div id="job" class="job" hidden></div>' : ''}
     <div class="small">${latest ? esc(latest.id) + ', ' + esc(latest.on.slice(0,10)) : ''}</div></div>
 </div>
 
-<section><h2>Needs a look</h2><ul class="flags">${active.map(([c, t, x, k]) =>
-  `<li class="${c}"><b>${t}</b>${x}${btn && k ? `<button class="rs ack" type="button" data-key="${esc(k)}" data-ok="1">Mark OK</button>` : ''}</li>`).join('')}</ul>
-${okd.length ? `<h3 class="okh">Marked OK (${okd.length})</h3><ul class="flags okd">${okd.map(([c, t, x, k]) =>
-  `<li><b>${t}</b><span class="small">Marked OK ${esc((ACKS[k].at || '').slice(0, 10))}. ${x}</span>${btn ? `<button class="rs ack" type="button" data-key="${esc(k)}" data-ok="0">Undo</button>` : ''}</li>`).join('')}</ul>` : ''}</section>
+${btn ? needs(true, 'screen-only') : ''}
 
 <div class="two">
 <section><h2>Computer</h2>${kv([
@@ -151,14 +155,15 @@ ${(d.UpdateHistory || []).length ? `<h2 style="margin-top:14px">Windows Update h
 </div>
 <div style="height:16px"></div>
 
-<section><h2>Installed software (${sw.length})</h2>
-  ${print ? '' : '<div class="tools"><input type="search" id="q" placeholder="Filter by name or publisher"><span class="small" id="n"></span></div>'}
-  <div class="scroll"><table><thead><tr><th>Name</th><th>Version</th><th>Publisher</th><th>Installed</th><th>Scope</th></tr></thead><tbody${print ? '' : ' id="sw"'}>${print ? software.map(swRow).join('') : ''}</tbody></table></div>
+${print ? '' : `<section class="screen-only"><h2>Installed software (${sw.length})</h2>
+  <div class="tools"><input type="search" id="q" placeholder="Filter by name or publisher"><span class="small" id="n"></span></div>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Version</th><th>Publisher</th><th>Installed</th><th>Scope</th></tr></thead><tbody id="sw"></tbody></table></div>
 </section>
 
-<section><h2>Running services (${svc.length})</h2>
-  ${print ? `<ul class="svc">${services}</ul>` : `<details><summary>Show all ${svc.length}</summary><ul class="svc">${services}</ul></details>`}
-</section>
+<section class="screen-only"><h2>Running services (${svc.length})</h2>
+  <details><summary>Show all ${svc.length}</summary><ul class="svc">${services}</ul></details>
+</section>`}
+${needs(false, btn ? 'print-only' : '')}
 
 <footer>From the SimpleHelp pc-report tool. Read-only snapshot; nothing on the PC was changed.</footer>`;
   return { html, software, shown };

@@ -36,9 +36,6 @@ const draw = () => {
 };
 document.getElementById('q').addEventListener('input', draw);
 draw();
-// A PDF gets every program and service, whatever the filter box and the services fold say.
-const svcFold = document.querySelector('section details');
-addEventListener('beforeprint', () => { document.getElementById('q').value = ''; draw(); if (svcFold) svcFold.open = true; });
 
 // Rescan (only when served by the PC Reports server): runs pc-report on this PC, then reloads.
 if (MID && location.protocol.startsWith('http')) {
