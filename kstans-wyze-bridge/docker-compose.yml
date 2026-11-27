@@ -18,3 +18,13 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
       - ${APP_DATA_DIR}/data/media:/media
+    # Watchdog: on 4.6.x the bundled go2rtc (:1984) can die while the bridge keeps
+    # running, so every stream goes dark but the container never exits. After 3 failed
+    # checks in a row (about 3 minutes) stop the bridge; restart: unless-stopped then
+    # brings the container back up.
+    healthcheck:
+      test: ["CMD-SHELL", "if wget -q -T 5 -O /dev/null http://127.0.0.1:1984/api/streams; then rm -f /tmp/hc-fails; else n=$$(( $$(cat /tmp/hc-fails 2>/dev/null || echo 0) + 1 )); echo $$n > /tmp/hc-fails; [ $$n -ge 3 ] && { rm -f /tmp/hc-fails; kill 1; }; exit 1; fi"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
