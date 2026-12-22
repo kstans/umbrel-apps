@@ -2,7 +2,7 @@ version: "3.7"
 
 services:
   server:
-    image: felddy/foundryvtt:14.360@sha256:383417dbf3c442a03dcca9a4813b47c7408addaf6d582b7d3b1ee4b65c24a245
+    image: felddy/foundryvtt:14.371@sha256:e3bc0f6e4b23ab0c1fac4926441b85afd3834268ec62dc643435241891d44cb8
     restart: on-failure
     stop_grace_period: 1m
     # Host networking keeps Foundry on :30000 so Tailscale serve (:8443 -> 30000),

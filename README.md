@@ -4,7 +4,7 @@ Add `https://github.com/kstans/umbrel-apps` under App Store → Community App St
 
 ## Apps
 
-- **kstans-foundryvtt** — Foundry VTT 14.360 (`felddy/foundryvtt`) on host port 30000. Holds no
+- **kstans-foundryvtt** — Foundry VTT 14.371 (`felddy/foundryvtt`) on host port 30000. Holds no
   data itself: set a custom mount `/External/HPdrive/foundry-vtt` → `/data` on the `server`
   service before first use. Contains no license or credentials.
 - **kstans-wyze-bridge** — Wyze Bridge 4.5.0 (`idisposablegithub365/wyze-bridge`), host-networked:
