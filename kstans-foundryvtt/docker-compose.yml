@@ -13,6 +13,10 @@ services:
       FOUNDRY_GID: "1000"
       # Installs Foundry from the zip already cached on the data drive - no credentials needed.
       CONTAINER_CACHE: /data/container_cache
+      # Without this the image deletes Config/admin.txt (the admin password) at every start.
+      # It also keeps Config/options.json as it is: delete that file for changes to the
+      # FOUNDRY_* values below to take effect.
+      CONTAINER_PRESERVE_CONFIG: "true"
       TIMEZONE: America/New_York
       FOUNDRY_WORLD: cartosia
       FOUNDRY_PROXY_SSL: "true"

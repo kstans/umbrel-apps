@@ -2,7 +2,7 @@ manifestVersion: 1
 id: kstans-foundryvtt
 category: media
 name: Foundry VTT
-version: "14.371"
+version: "14.371-1"
 tagline: Self-hosted virtual tabletop
 icon: https://cdn.jsdelivr.net/gh/kstans/umbrel-apps@main/kstans-foundryvtt/icon.svg
 description: >
@@ -25,8 +25,9 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >
-  Foundry VTT 14.371 (security release). Before updating, put
-  foundryvtt-14.371.zip in container_cache/ on the data folder and back up the
-  world; without the zip the app will not start.
+  Keeps the Foundry administrator password when the app restarts. Set the
+  password once more in Foundry's setup screen after this update. Still
+  Foundry VTT 14.371: foundryvtt-14.371.zip must be in container_cache/ on the
+  data folder, or the app will not start.
 submitter: kstans
 submission: https://github.com/kstans/umbrel-apps
