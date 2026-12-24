@@ -19,7 +19,9 @@ services:
       CONTAINER_PRESERVE_CONFIG: "true"
       TIMEZONE: America/New_York
       FOUNDRY_WORLD: cartosia
-      FOUNDRY_PROXY_SSL: "true"
+      # Off since 14.371: "true" marks the login cookie Secure, and browsers then drop it on
+      # http://<LAN IP>:30000, so the login page reloads forever. Tailscale https works either way.
+      FOUNDRY_PROXY_SSL: "false"
       FOUNDRY_PROXY_PORT: "8443"
     # Deliberately no /data volume: /data is supplied by an umbrelOS custom mount
     # (/External/HPdrive/foundry-vtt -> /data) so the world lives outside app data
